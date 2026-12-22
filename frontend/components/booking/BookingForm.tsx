@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import type { Vehicle } from "@/lib/data";
-import { calculateTotalPrice, validationRentalDates } from "@/lib/booking";
+import { useState, type SubmitEvent } from "react";
+import type { Vehicle } from "@prisma/client";
+import { createCarBooking } from "@/app/booking/actions";
 import BookingSummary from "./BookingSummary";
 
 type BookingFormProps = {
@@ -10,40 +10,29 @@ type BookingFormProps = {
 };
 
 export default function BookingForm({ vehicle }: BookingFormProps){
-    const [isSubmitted, setIsSubmitted] = useState(false)
+    const [bookingCode, setBookingCode] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    function handleSubmit(event: FormEvent<HTMLFormElement>){
+    const [isSending, setIsSending] = useState(false)
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>){
         event.preventDefault();
-
         const formData = new FormData(event.currentTarget);
 
-        const bookingData = {
-            name: formData.get("name"),
-            ktp: formData.get("ktp"),
-            phone: formData.get("phone"),
-            startDate: formData.get("startDate"),
-            endDate: formData.get("endDate"),
-            pickup: formData.get("pickup"),
-            returnLocation: formData.get("returnLocation"),
-        };
-        const startDate = String(bookingData.startDate);
-        const endDate = String(bookingData.endDate);
-        const today = new Date().toLocaleDateString("en-CA") //format yy-mm-dd
-       
-        const error = validationRentalDates(startDate, endDate, today);
-        setErrorMessage(error)
-        if (error) return;
+        setIsSending(true);
+        const result = await createCarBooking(vehicle.id, formData);
+        setIsSending(false);
 
-        const totalPrice = calculateTotalPrice(startDate, endDate, vehicle.price);
-        console.log("Data bookig:", {...bookingData, totalPrice})
-        setIsSubmitted(true);
+        if ( "error" in result){
+            setErrorMessage(result.error);
+            return;
+        }
+        setBookingCode(result.bookingCode);
     }
 
-    if(isSubmitted){
+    if(bookingCode){
         return(
             <section className="booking-succes">
                 <h2>Formulir berhasil dikirim!</h2>
-                <p>Data booking masih berpa simulasi</p>
+                <p>Data booking masih berupa simulasi</p>
             </section>
         );
     }
@@ -97,14 +86,14 @@ export default function BookingForm({ vehicle }: BookingFormProps){
                 </div>
 
                 <div className="form-group">
-                    <label htmlFor="returnLocation">Lokasi pengembalian</label>
-                    <input id="returnLocation" name="returnLocation" type="text"placeholder="Masukkan lokasi pengembalian" required />
+                    <label htmlFor="destination">Tujuan perjalanan</label>
+                    <input id="destination" name="destination" type="text"placeholder="Masukkan tujuan perjalanan" required />
                 </div>
                 
                 {errorMessage && <p role="alert">{errorMessage}</p>}
-                
-                <button type="submit" className="button-primary">
-                    Kirim Pemesanan
+
+                <button type="submit" className="button-primary" disabled={isSending}>
+                    {isSending ? "Mengirim..." : "Kirim Pemesanan"}
                 </button>
             </form>
         </div>
