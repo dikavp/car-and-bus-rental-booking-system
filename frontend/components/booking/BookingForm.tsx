@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { Vehicle } from "@/lib/data";
+import { calculateTotalPrice, validationRentalDates } from "@/lib/booking";
 import BookingSummary from "./BookingSummary";
 
 type BookingFormProps = {
@@ -10,6 +11,7 @@ type BookingFormProps = {
 
 export default function BookingForm({ vehicle }: BookingFormProps){
     const [isSubmitted, setIsSubmitted] = useState(false)
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     function handleSubmit(event: FormEvent<HTMLFormElement>){
         event.preventDefault();
 
@@ -24,9 +26,16 @@ export default function BookingForm({ vehicle }: BookingFormProps){
             pickup: formData.get("pickup"),
             returnLocation: formData.get("returnLocation"),
         };
-        
-        console.log("Data booking:", bookingData);
-        
+        const startDate = String(bookingData.startDate);
+        const endDate = String(bookingData.endDate);
+        const today = new Date().toLocaleDateString("en-CA") //format yy-mm-dd
+       
+        const error = validationRentalDates(startDate, endDate, today);
+        setErrorMessage(error)
+        if (error) return;
+
+        const totalPrice = calculateTotalPrice(startDate, endDate, vehicle.price);
+        console.log("Data bookig:", {...bookingData, totalPrice})
         setIsSubmitted(true);
     }
 
@@ -38,6 +47,7 @@ export default function BookingForm({ vehicle }: BookingFormProps){
             </section>
         );
     }
+
     return(
         <div className="booking-layout">
             <BookingSummary vehicle={vehicle } />
@@ -90,6 +100,8 @@ export default function BookingForm({ vehicle }: BookingFormProps){
                     <label htmlFor="returnLocation">Lokasi pengembalian</label>
                     <input id="returnLocation" name="returnLocation" type="text"placeholder="Masukkan lokasi pengembalian" required />
                 </div>
+                
+                {errorMessage && <p role="alert">{errorMessage}</p>}
                 
                 <button type="submit" className="button-primary">
                     Kirim Pemesanan
