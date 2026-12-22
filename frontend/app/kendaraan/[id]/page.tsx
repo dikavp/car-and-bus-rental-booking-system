@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { vehicles } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 
 type VehicleDetailProps = {
@@ -20,7 +20,7 @@ export default function VehicleDetailPage({ params }:VehicleDetailProps){
 async function VehicleDetail({ params }: VehicleDetailProps){
     const { id } = await params;
 
-    const vehicle = vehicles.find((item) => item.id === Number(id))
+   const vehicle = await prisma.vehicle.findUnique({ where: { id } });
 
     if(!vehicle){
         notFound();
@@ -33,7 +33,9 @@ async function VehicleDetail({ params }: VehicleDetailProps){
             <p>{vehicle.category}</p>
             <p>Kapasitas: {vehicle.capacity} orang</p>
             <p>Rp{vehicle.price.toLocaleString("id-ID")} / hari</p>
-            <Link href={`/booking?vehicleId=${vehicle.id}`}>Pesan sekarang</Link>
+            {vehicle.category === "CAR" && (
+                <Link href={`/booking?vehicleId=${vehicle.id}`}>Pesan sekarang</Link>
+            )}
         </main>
     );
 }

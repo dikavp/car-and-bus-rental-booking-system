@@ -3,7 +3,7 @@ import Link from "next/link";
 const navLinks = [
     {label: "Beranda", href:"/"},
     {label: "Layanan", href: "/layanan"},
-    {label: "Cek Boking", href: "/cek-Boking"},
+    {label: "Cek Booking", href: "/cek-booking"},
     {label: "Tentang", href: "/tentang"},
 ];
 
@@ -18,7 +18,7 @@ export default function Navbar(){
                     </Link>
                 ))};
             </div>
-            <Link href="/cek-boking" className="navbar-cta">Pesan sekarang</Link>
+            <Link href="/cek-booking" className="navbar-cta">Pesan sekarang</Link>
         </nav>
     );
 }
