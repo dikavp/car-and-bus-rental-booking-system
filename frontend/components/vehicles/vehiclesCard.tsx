@@ -1,4 +1,4 @@
-import type { Vehicle } from "@/lib/data";
+import { Vehicle } from "@prisma/client";
 import Link from "next/link";
 
 type VehicleCardProps = {

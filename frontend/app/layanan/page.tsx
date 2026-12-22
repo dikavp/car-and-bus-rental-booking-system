@@ -1,16 +1,9 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import VehicleCard from "@/components/vehicles/vehiclesCard";
-import { vehicles } from "@/lib/data";
-
+import { prisma } from "@/lib/prisma";
 
 export default function LayananPage() {
-  const cars = vehicles.filter(
-    (vehicle) => vehicle.category === "mobil"
-  );
-  
-  const buses = vehicles.filter(
-    (vehicle) => vehicle.category === "bus"
-  );
-
   return (
     <main>
       <section>
@@ -18,26 +11,21 @@ export default function LayananPage() {
         <p>Temukan kendaraan yang sesuai dengan perjalanan anda</p>
       </section>
 
-      <section>
-        <h2>Rental mobil</h2>
-
-        {cars.map((vehicle) =>(
-          <VehicleCard 
-            key={vehicle.id} 
-            vehicle={vehicle}
-          />
-        ))}
-      </section>
-      <section>
-        <h2>Sewa bus</h2>
-
-        {buses.map((vehicle) =>(
-          <VehicleCard 
-            key={vehicle.id} 
-            vehicle={vehicle}
-          />
-        ))}
-      </section>
+          <Suspense fallback={<p>Memuat kendaraan...</p>}>
+            <VehicleList />
+          </Suspense>
     </main>
   );
+}
+
+async function VehicleList(){
+  await connection()
+  const vehicles = await prisma.vehicle.findMany({ orderBy: {id: "asc"} });
+  return (
+    <section>
+      {vehicles.map((vehicle) => (
+        <VehicleCard key={vehicle.id} vehicle={vehicle} />
+      ))}
+    </section>
+  )
 }

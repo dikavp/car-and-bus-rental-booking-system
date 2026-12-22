@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { vehicles } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
 import BookingForm from "@/components/booking/BookingForm";
 
 type BookingPageProps = {
@@ -27,10 +27,9 @@ export default function BookingPage({ searchParams }: BookingPageProps) {
 
 async function BookingContent({ searchParams }: BookingPageProps){
     const { vehicleId } = await searchParams;
-    const vehicle = vehicles.find((item) => item.id === Number(vehicleId));
+    if(!vehicleId) notFound();
+    const vehicle = await prisma.vehicle.findUnique({where: { id: vehicleId} });
 
-    if(!vehicle || vehicle.category !== "mobil"){
-        notFound();
-    }
+    if(!vehicle || vehicle.category !== "CAR") notFound();
     return <BookingForm vehicle={vehicle} />;
 }

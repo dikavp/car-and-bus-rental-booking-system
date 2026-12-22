@@ -1,4 +1,4 @@
-import { Vehicle } from "@/lib/data";
+import type { Vehicle } from "@prisma/client";
 
 type BookingSummaryProps = {
   vehicle: Vehicle;
