@@ -1,0 +1,153 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleCategory {
+  CAR
+  BUS
+}
+
+enum BookingType {
+  CAR_RENTAL
+  BUS_CHARTER
+  BUS_TICKET
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  WAITING_CONFIRMATION
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  PAYMENT_GATEWAY
+}
+
+model Vehicle {
+  id          String          @id @default(uuid())
+  name        String
+  category    VehicleCategory
+  capacity    Int
+  price       Int
+  description String
+  image       String?
+  isAvailable Boolean         @default(true)
+
+  bookings  Booking[]
+  schedules BusSchedule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+  bookingCode String        @unique
+  type        BookingType
+  status      BookingStatus @default(PENDING_PAYMENT)
+
+  customerName  String
+  customerKtp   String
+  customerPhone String
+  customerEmail String?
+
+  totalPrice Int
+
+  vehicleId String?
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
+
+  scheduleId String?
+  schedule   BusSchedule? @relation(fields: [scheduleId], references: [id])
+
+  carRental   CarRental?
+  bookedSeats BookingSeat[]
+  payments    Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CarRental {
+  id        String   @id @default(uuid())
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  startDate       DateTime
+  endDate         DateTime
+  pickupLocation  String
+  destination     String
+
+  createdAt DateTime @default(now())
+}
+
+model BusSchedule {
+  id        String   @id @default(uuid())
+  vehicleId String
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
+
+  origin      String
+  destination String
+  departureAt DateTime
+  arrivalAt   DateTime
+  ticketPrice Int
+
+  bookings Booking[]
+  seats    BusSeat[]
+
+  createdAt DateTime @default(now())
+}
+
+model BusSeat {
+  id         String      @id @default(uuid())
+  scheduleId String
+  schedule   BusSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  seatNumber String
+  bookingSeat BookingSeat?
+
+  @@unique([scheduleId, seatNumber])
+}
+
+model BookingSeat {
+  id        String   @id @default(uuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  seatId String   @unique
+  seat   BusSeat  @relation(fields: [seatId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id        String        @id @default(uuid())
+  bookingId String
+  booking   Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  amount        Int
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  transactionId String?       @unique
+  proofUrl      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
