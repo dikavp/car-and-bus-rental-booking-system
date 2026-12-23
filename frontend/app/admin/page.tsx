@@ -1,12 +1,17 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { updateBookingStatus } from "./actions";
+import { logout, updateBookingStatus } from "./actions";
+import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/auth";
+
 
 export default function AdminPage(){
     return (
         <main className="page-container">
             <h1>Daftar Pesanan</h1>
+            <form action={logout}>
+                <button type="submit">Logout</button>
+            </form>
             <Suspense fallback={<p>Memuat pesanan...</p>}>
                 <BookingList />
             </Suspense>
@@ -15,7 +20,7 @@ export default function AdminPage(){
 }
 
 async function BookingList() {
-    await connection();
+    if(!(await isAdmin())) redirect("/admin/login");
     const bookings = await prisma.booking.findMany({
         select: {
             id: true,

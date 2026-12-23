@@ -2,8 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { isAdmin,SESSION_COOKIE } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+export async function logout() {
+    const cookieStore = await cookies();
+    cookieStore.delete(SESSION_COOKIE);
+    redirect("/admin/login");
+}
 
 export async function updateBookingStatus(id: string, status: "CONFIRMED" | "REJECTED"){
+    if(!(await isAdmin())) throw new Error("Tidak diizinkan.");
     await prisma.booking.update({ where: { id }, data: { status }});
     revalidatePath("/admin"); //muat ulang daftar pesanan
 }
