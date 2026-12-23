@@ -2,16 +2,20 @@
 
 import { useState, type SubmitEvent } from "react";
 import { findBooking } from "./actions";
+import UploadProof from "./UploadProof";
 
 type Booking = Awaited<ReturnType<typeof findBooking>>;
 
 export default function CekBookingPage(){
   const [booking, setBooking] = useState<Booking>(null);
   const [isNotFound, setIsNotFound ] = useState(false)
+  const [phone, setPhone] = useState("");
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = await findBooking( new FormData(event.currentTarget));
+    const formData = new FormData(event.currentTarget);
+    setPhone(String(formData.get("phone")).trim());
+    const result = await findBooking(formData);
     setBooking(result)
     setIsNotFound(!result)
   }
@@ -33,6 +37,9 @@ export default function CekBookingPage(){
             <p>Kendaraan: {booking.vehicle?.name}</p>
             <p>Total: Rp{booking.totalPrice.toLocaleString("id-ID")}</p>
             <p>status: {booking.status}</p>
+            {booking.status === "PENDING_PAYMENT" && (
+              <UploadProof key={booking.bookingCode} bookingCode={booking.bookingCode} phone={phone} />
+            )}
           </section>
        )}
     </main>

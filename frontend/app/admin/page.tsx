@@ -29,6 +29,7 @@ async function BookingList() {
             status: true,
             totalPrice: true,
             vehicle: { select: { name: true} },
+            payments: { select:{proofUrl: true}},
         },
     });
 
@@ -41,7 +42,21 @@ async function BookingList() {
                 <li key={booking.id}>
                     <strong>{booking.bookingCode}</strong> | {booking.customerName} | {" "} {booking.vehicle?.name} | Rp{booking.totalPrice.toLocaleString("id-ID")} | {" "}
                     {booking.status}
-                    {booking.status === "PENDING_PAYMENT" && (
+                    {booking.payments.map(({ proofUrl }) => (
+                        <span key={proofUrl}>
+                            <button type="button" popoverTarget={`proof-${proofUrl}`}>
+                                Lihat bukti
+                            </button>
+                            <div id={`proof-${proofUrl}`} popover="auto" className="proof-modal">
+                                <img src={`/admin/proof/${proofUrl}`} alt="Bukti transfer" loading="lazy" />
+                                <button type="button" popoverTarget={`proof-${proofUrl}`} popoverTargetAction="hide">
+                                    Tutup
+                                </button>
+                            </div>
+                        </span>
+                    ))}
+                    
+                    {booking.status === "WAITING_CONFIRMATION" && (
                         <form>
                             <button formAction={updateBookingStatus.bind(null, booking.id, "CONFIRMED")}>
                                 Konfirmasi

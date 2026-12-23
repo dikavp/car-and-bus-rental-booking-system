@@ -63,3 +63,21 @@ body {
 .navbar-cta a:hover {
   color: #75a0bf;
 }
+
+.proof-modal {
+    margin: auto;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.proof-modal img {
+    display: block;
+    max-width: 80vw;
+    max-height: 70vh;
+    margin-bottom: 0.5rem;
+}
+
+.proof-modal::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(4px);
+}
