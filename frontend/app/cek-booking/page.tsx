@@ -3,6 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { findBooking } from "./actions";
 import UploadProof from "./UploadProof";
+import { STATUS_LABELS } from "@/lib/status";
 
 type Booking = Awaited<ReturnType<typeof findBooking>>;
 
@@ -36,7 +37,7 @@ export default function CekBookingPage(){
             <h2>{booking.bookingCode}</h2>
             <p>Kendaraan: {booking.vehicle?.name}</p>
             <p>Total: Rp{booking.totalPrice.toLocaleString("id-ID")}</p>
-            <p>status: {booking.status}</p>
+            <p>Status: {STATUS_LABELS[booking.status]}</p>
             {booking.status === "PENDING_PAYMENT" && (
               <UploadProof key={booking.bookingCode} bookingCode={booking.bookingCode} phone={phone} />
             )}

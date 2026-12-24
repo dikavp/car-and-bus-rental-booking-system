@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { logout, updateBookingStatus } from "./actions";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
+import { STATUS_LABELS } from "@/lib/status";
 
 
 export default function AdminPage(){
@@ -41,7 +42,7 @@ async function BookingList() {
 
                 <li key={booking.id}>
                     <strong>{booking.bookingCode}</strong> | {booking.customerName} | {" "} {booking.vehicle?.name} | Rp{booking.totalPrice.toLocaleString("id-ID")} | {" "}
-                    {booking.status}
+                    {STATUS_LABELS[booking.status]}
                     {booking.payments.map(({ proofUrl }) => (
                         <span key={proofUrl}>
                             <button type="button" popoverTarget={`proof-${proofUrl}`}>
