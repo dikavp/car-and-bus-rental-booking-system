@@ -33,9 +33,9 @@ async function VehicleDetail({ params }: VehicleDetailProps){
             <p>{vehicle.category}</p>
             <p>Kapasitas: {vehicle.capacity} orang</p>
             <p>Rp{vehicle.price.toLocaleString("id-ID")} / hari</p>
-            {vehicle.category === "CAR" && (
-                <Link href={`/booking?vehicleId=${vehicle.id}`}>Pesan sekarang</Link>
-            )}
+            <Link href={`/booking?vehicleId=${vehicle.id}`}>
+                Pesan sekarang
+            </Link>
         </main>
     );
 }

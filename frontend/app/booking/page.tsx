@@ -12,7 +12,7 @@ export default function BookingPage({ searchParams }: BookingPageProps) {
         <main className="page-container">
             <section className="page-heading">
                 <span className="eyebrow">PEMESANAN</span>
-                <h1>Booking Mobil</h1>
+                <h1>Booking Kendaraan</h1>
                 <p>
                     lengkapi infomasi untuk melakukan rental mobil.
                 </p>
@@ -30,6 +30,6 @@ async function BookingContent({ searchParams }: BookingPageProps){
     if(!vehicleId) notFound();
     const vehicle = await prisma.vehicle.findUnique({where: { id: vehicleId} });
 
-    if(!vehicle || vehicle.category !== "CAR") notFound();
+    if(!vehicle) notFound();
     return <BookingForm vehicle={vehicle} />;
 }
