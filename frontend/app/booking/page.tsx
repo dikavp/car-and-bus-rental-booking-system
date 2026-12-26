@@ -30,6 +30,6 @@ async function BookingContent({ searchParams }: BookingPageProps){
     if(!vehicleId) notFound();
     const vehicle = await prisma.vehicle.findUnique({where: { id: vehicleId} });
 
-    if(!vehicle) notFound();
+    if (!vehicle || vehicle.category !== "CAR") notFound();
     return <BookingForm vehicle={vehicle} />;
 }

@@ -31,7 +31,7 @@ export async function createCarBooking(vehicleId: string, formData: FormData): P
     }
 
     const vehicle = await prisma.vehicle.findUnique({ where: { id:vehicleId} });
-    if (!vehicle) return { error: "Kendaraan tidak ditemukan."};
+    if (!vehicle || vehicle.category !== "CAR") return { error: "Mobil tidak ditemukan." };
     const conflict = await prisma.booking.findFirst({
         where: {
             vehicleId,
@@ -49,7 +49,7 @@ export async function createCarBooking(vehicleId: string, formData: FormData): P
     const booking = await prisma.booking.create({
         data: {
             bookingCode: `RNT-${randomUUID().slice(0,8).toUpperCase()}`,
-            type: vehicle.category == "BUS" ? "BUS_CHARTER" : "CAR_RENTAL",
+            type: "CAR_RENTAL",
             customerName,
             customerKtp,
             customerPhone,
