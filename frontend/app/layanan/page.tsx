@@ -22,7 +22,7 @@ async function VehicleList(){
   await connection()
   const vehicles = await prisma.vehicle.findMany({ orderBy: {id: "asc"} });
   return (
-    <section>
+    <section className="vehicle-grid">
       {vehicles.map((vehicle) => (
         <VehicleCard key={vehicle.id} vehicle={vehicle} />
       ))}

@@ -18,7 +18,7 @@ export default function Navbar(){
                     </Link>
                 ))};
             </div>
-            <Link href="/cek-booking" className="navbar-cta">Pesan sekarang</Link>
+            <Link href="/layanan" className="text-sky-700 hover:text-sky-500">Pesan sekarang</Link>
         </nav>
     );
 }
