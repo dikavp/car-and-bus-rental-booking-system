@@ -23,3 +23,13 @@ export async function updateBookingStatus(id: string, status: "CONFIRMED" | "REJ
 });
     revalidatePath("/admin"); //muat ulang daftar pesanan
 }
+
+export async function boardPassenger(bookingSeatId: string) {
+    if (!(await isAdmin())) throw new Error("Tidak diizinkan.");
+
+    await prisma.bookingSeat.update({
+        where: { id: bookingSeatId, booking: { status: "CONFIRMED" } },
+        data: { boardedAt: new Date() },
+    });
+    revalidatePath("/admin");
+}

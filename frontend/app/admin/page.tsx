@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
-import { logout, updateBookingStatus } from "./actions";
+import { logout, updateBookingStatus, boardPassenger } from "./actions";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { STATUS_LABELS } from "@/lib/status";
 
 
-export default function AdminPage(){
+export default function AdminPage() {
     return (
         <main className="page-container">
             <h1>Daftar Pesanan</h1>
@@ -21,7 +21,7 @@ export default function AdminPage(){
 }
 
 async function BookingList() {
-    if(!(await isAdmin())) redirect("/admin/login");
+    if (!(await isAdmin())) redirect("/admin/login");
     const bookings = await prisma.booking.findMany({
         select: {
             id: true,
@@ -29,14 +29,17 @@ async function BookingList() {
             customerName: true,
             status: true,
             totalPrice: true,
-            vehicle: { select: { name: true} },
-            payments: { select:{proofUrl: true}},
+            vehicle: { select: { name: true } },
+            payments: { select: { proofUrl: true } },
+            bookedSeats: {
+                select: { id: true, passengerName: true, boardedAt: true, seat: { select: { seatNumber: true } } },
+            },
         },
     });
 
-    if(bookings.length === 0) return <p>Belum ada pemesanan.</p>
+    if (bookings.length === 0) return <p>Belum ada pemesanan.</p>
 
-    return(
+    return (
         <ul>
             {bookings.map((booking) => (
 
@@ -56,7 +59,7 @@ async function BookingList() {
                             </div>
                         </span>
                     ))}
-                    
+
                     {booking.status === "WAITING_CONFIRMATION" && (
                         <form>
                             <button formAction={updateBookingStatus.bind(null, booking.id, "CONFIRMED")}>
@@ -67,6 +70,16 @@ async function BookingList() {
                             </button>
                         </form>
                     )}
+                    {booking.status === "CONFIRMED" && booking.bookedSeats.map((passenger) => (
+                        <form key={passenger.id} className="ml-4">
+                            Kursi {passenger.seat.seatNumber}: {passenger.passengerName}{" "}
+                            {passenger.boardedAt ? (
+                                <strong>Sudah naik</strong>
+                            ) : (
+                                <button formAction={boardPassenger.bind(null, passenger.id)}>Tandai naik</button>
+                            )}
+                        </form>
+                    ))}
                 </li>
             ))}
         </ul>
