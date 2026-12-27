@@ -14,6 +14,12 @@ export async function logout() {
 
 export async function updateBookingStatus(id: string, status: "CONFIRMED" | "REJECTED"){
     if(!(await isAdmin())) throw new Error("Tidak diizinkan.");
-    await prisma.booking.update({ where: { id }, data: { status }});
+    await prisma.booking.update({
+    where: { id },
+    data: {
+        status,
+        bookedSeats: status === "REJECTED" ? { deleteMany: {} } : undefined,
+    },
+});
     revalidatePath("/admin"); //muat ulang daftar pesanan
 }
