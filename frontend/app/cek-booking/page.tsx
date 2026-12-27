@@ -4,6 +4,7 @@ import { useState, type SubmitEvent } from "react";
 import { findBooking } from "./actions";
 import UploadProof from "./UploadProof";
 import { STATUS_LABELS } from "@/lib/status";
+import Countdown from "./Countdown";
 
 type Booking = Awaited<ReturnType<typeof findBooking>>;
 
@@ -56,8 +57,12 @@ export default function CekBookingPage() {
               ))}
             </div>
           )}
+
           {booking.status === "PENDING_PAYMENT" && (
-            <UploadProof key={booking.bookingCode} bookingCode={booking.bookingCode} phone={phone} />
+            <div key={booking.bookingCode}>
+              <Countdown createdAt={booking.createdAt} />
+              <UploadProof bookingCode={booking.bookingCode} phone={phone} />
+            </div>
           )}
         </section>
       )}

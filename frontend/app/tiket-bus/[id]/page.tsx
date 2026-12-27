@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import SeatPicker from "./SeatPicker";
+import { cancelExpiredBookings } from "@/lib/expire";
 
 type SchedulePageProps = {
     params: Promise<{ id: string }>;
@@ -20,6 +21,7 @@ export default function SchedulePage({ params }: SchedulePageProps) {
 
 async function SeatMap({ params }: SchedulePageProps) {
     const { id } = await params;
+    await cancelExpiredBookings()
     const schedule = await prisma.busSchedule.findUnique({
         where: { id },
         include: { seats: { include: { bookingSeat: { select: { id: true } } } } },

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createTicketBooking } from "./actions";
+import PaymentStep from "@/components/payment/PaymentStep";
 
 type Seat = { id: string; number: string; isTaken: boolean };
 
@@ -13,6 +14,8 @@ export default function SeatPicker({ scheduleId, seats, price }: { scheduleId: s
     const [bookingCode, setBookingCode] = useState("");
     const [isSending, setIsSending] = useState(false);
     const [selected, setSelected] = useState<Seat[]>([]);
+    const [phone, setPhone] = useState("");
+    const [totalPrice, setTotalPrice] = useState(0);
 
     function toggleSeat(seat: Seat) {
         if (selected.some((item) => item.id === seat.id)) {
@@ -28,8 +31,9 @@ export default function SeatPicker({ scheduleId, seats, price }: { scheduleId: s
         setIsSending(false);
         if ("error" in result) setMessage(result.error);
         else setBookingCode(result.bookingCode);
+        setPhone(String(formData.get("phone")).trim());
     }
-    if (bookingCode) return <p>Kode booking: <strong>{bookingCode}</strong></p>;
+    if (bookingCode) return <PaymentStep bookingCode={bookingCode} phone={phone} totalPrice={totalPrice} />;
 
     return (
         <>

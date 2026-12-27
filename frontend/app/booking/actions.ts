@@ -3,8 +3,9 @@
 import { randomUUID } from "crypto";
 import { calculateTotalPrice, validationRentalDates } from "@/lib/booking";
 import { prisma } from "@/lib/prisma";
+import { cancelExpiredBookings } from "@/lib/expire";
 
-type BookingResult = { error: string } | { bookingCode: string };
+type BookingResult = { error: string } | { bookingCode: string; totalPrice: number };
 
 export async function createCarBooking(vehicleId: string, formData: FormData): Promise<BookingResult> {
     const field =(name: string) =>String(formData.get(name) ?? "").trim();
@@ -32,6 +33,7 @@ export async function createCarBooking(vehicleId: string, formData: FormData): P
 
     const vehicle = await prisma.vehicle.findUnique({ where: { id:vehicleId} });
     if (!vehicle || vehicle.category !== "CAR") return { error: "Mobil tidak ditemukan." };
+    await cancelExpiredBookings()
     const conflict = await prisma.booking.findFirst({
         where: {
             vehicleId,
@@ -66,5 +68,5 @@ export async function createCarBooking(vehicleId: string, formData: FormData): P
             },
         },
     });
-    return { bookingCode: booking.bookingCode };
+    return { bookingCode: booking.bookingCode, totalPrice: booking.totalPrice };
 }

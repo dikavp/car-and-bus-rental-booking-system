@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-type TicketResult = { error: string } | { bookingCode: string };
+type TicketResult = { error: string } | { bookingCode: string; totalPrice: number };
 
 export async function createTicketBooking(scheduleId: string, seatIds: string[], formData: FormData): Promise<TicketResult> {
     const field = (name: string) => String(formData.get(name) ?? "").trim();
@@ -40,7 +40,7 @@ export async function createTicketBooking(scheduleId: string, seatIds: string[],
                 bookedSeats: { create: passengers },
             },
         });
-        return { bookingCode: booking.bookingCode };
+        return { bookingCode: booking.bookingCode, totalPrice: booking.totalPrice };
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
             return { error: "Kursi baru saja diambil orang lain. Muat ulang halaman." };
