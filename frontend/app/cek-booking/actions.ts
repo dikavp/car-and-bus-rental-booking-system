@@ -14,6 +14,8 @@ export async function findBooking(formData: FormData) {
             status: true,
             totalPrice: true,
             vehicle: { select : {name: true} },
+            schedule: { select: { origin: true, destination: true, departureAt: true } },
+            bookedSeats: { select: { passengerName: true, seat: { select: { seatNumber: true } } } },
         },
     });
 }
