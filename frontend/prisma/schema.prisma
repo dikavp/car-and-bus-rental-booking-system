@@ -135,3 +135,16 @@ enum PaymentMethod {
   BANK_TRANSFER
   PAYMENT_GATEWAY
 }
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(PETUGAS)
+  createdAt    DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  PETUGAS
+}
