@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createTicketBooking } from "./actions";
 import PaymentStep from "@/components/payment/PaymentStep";
 
+
 type Seat = { id: string; number: string; isTaken: boolean };
 
 const MAX_SEATS = 4;
@@ -29,12 +30,16 @@ export default function SeatPicker({ scheduleId, seats, price }: { scheduleId: s
         setIsSending(true);
         const result = await createTicketBooking(scheduleId, selected.map((seat) => seat.id), formData);
         setIsSending(false);
-        if ("error" in result) setMessage(result.error);
-        else setBookingCode(result.bookingCode);
+
+        if ("error" in result) {
+            setMessage(result.error);
+            return
+        }
+        setTotalPrice(result.totalPrice);
         setPhone(String(formData.get("phone")).trim());
+        setBookingCode(result.bookingCode);
     }
     if (bookingCode) return <PaymentStep bookingCode={bookingCode} phone={phone} totalPrice={totalPrice} />;
-
     return (
         <>
             <div className="my-4 grid w-fit grid-cols-[3rem_3rem_1.5rem_3rem_3rem] gap-2">

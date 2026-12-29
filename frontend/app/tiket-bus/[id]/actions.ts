@@ -3,10 +3,16 @@
 import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isRateLimited } from "@/lib/rate-limit";
+import { error } from "console";
 
 type TicketResult = { error: string } | { bookingCode: string; totalPrice: number };
 
 export async function createTicketBooking(scheduleId: string, seatIds: string[], formData: FormData): Promise<TicketResult> {
+    if (await isRateLimited("booking", 5, 5 * 60 * 1000)) {
+        return { error: "Terlalu banyak percobaan. Coba lagi 5 menit." };
+    }
+
     const field = (name: string) => String(formData.get(name) ?? "").trim();
     const customerName = field("name");
     const customerKtp = field("ktp");
