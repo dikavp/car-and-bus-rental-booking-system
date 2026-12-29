@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isRateLimited } from "@/lib/rate-limit";
-import { error } from "console";
+
 
 type TicketResult = { error: string } | { bookingCode: string; totalPrice: number };
 

@@ -5,6 +5,7 @@ import type { Vehicle } from "@prisma/client";
 import { createCarBooking } from "@/app/booking/actions";
 import BookingSummary from "./BookingSummary";
 import PaymentStep from "@/components/payment/PaymentStep";
+import Turnstile from "../Turnstile";
 
 type BookingFormProps = {
     vehicle: Vehicle;
@@ -13,6 +14,8 @@ type BookingFormProps = {
 export default function BookingForm({ vehicle }: BookingFormProps) {
     const [bookingCode, setBookingCode] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [captchaKey, setCapcthaKey] = useState(0);
+    const [captchaReady, setCaptchaReady] = useState(false);
     const [isSending, setIsSending] = useState(false)
     const [phone, setPhone] = useState("");
     const [totalPrice, setTotalPrice] = useState(0);
@@ -27,6 +30,8 @@ export default function BookingForm({ vehicle }: BookingFormProps) {
 
         if ("error" in result) {
             setErrorMessage(result.error);
+            setCapcthaKey((k) => k + 1);
+            setCaptchaReady(false);
             return;
         }
         setTotalPrice(result.totalPrice);
@@ -91,7 +96,9 @@ export default function BookingForm({ vehicle }: BookingFormProps) {
 
                 {errorMessage && <p role="alert">{errorMessage}</p>}
 
-                <button type="submit" className="button-primary" disabled={isSending}>
+                <Turnstile key={captchaKey} onReady={setCaptchaReady} />
+
+                <button type="submit" className="button-primary" disabled={isSending || !captchaReady}>
                     {isSending ? "Mengirim..." : "Kirim Pemesanan"}
                 </button>
             </form>

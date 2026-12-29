@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createTicketBooking } from "./actions";
 import PaymentStep from "@/components/payment/PaymentStep";
+import Turnstile from "@/components/Turnstile";
 
 
 type Seat = { id: string; number: string; isTaken: boolean };
@@ -17,6 +18,8 @@ export default function SeatPicker({ scheduleId, seats, price }: { scheduleId: s
     const [selected, setSelected] = useState<Seat[]>([]);
     const [phone, setPhone] = useState("");
     const [totalPrice, setTotalPrice] = useState(0);
+    const [captchaKey, setCaptchaKey] = useState(0);
+    const [captchaReady, setCaptchaReady] = useState(false);
 
     function toggleSeat(seat: Seat) {
         if (selected.some((item) => item.id === seat.id)) {
@@ -33,11 +36,13 @@ export default function SeatPicker({ scheduleId, seats, price }: { scheduleId: s
 
         if ("error" in result) {
             setMessage(result.error);
-            return
+            setCaptchaKey((k) => k + 1);
+            setCaptchaReady(false);
+        } else {
+            setBookingCode(result.bookingCode);
+            setTotalPrice(result.totalPrice);
         }
-        setTotalPrice(result.totalPrice);
         setPhone(String(formData.get("phone")).trim());
-        setBookingCode(result.bookingCode);
     }
     if (bookingCode) return <PaymentStep bookingCode={bookingCode} phone={phone} totalPrice={totalPrice} />;
     return (
@@ -78,7 +83,8 @@ export default function SeatPicker({ scheduleId, seats, price }: { scheduleId: s
                     <input name="ktp" inputMode="numeric" pattern="[0-9]{16}" maxLength={16} placeholder="Nomor KTP pemesan" required />
                     <input name="phone" type="tel" placeholder="Nomor WhatsApp aktif" required />
                     {message && <p role="alert">{message}</p>}
-                    <button type="submit" disabled={isSending}>Pesan tiket</button>
+                    <Turnstile key={captchaKey} onReady={(ready) => setCaptchaReady(ready)} />
+                    <button type="submit" disabled={isSending || !captchaReady}>Pesan tiket</button>
                 </form>
             )}
         </>
