@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { STATUS_LABELS } from "@/lib/status";
 
+function waLink(phone: string, message: string) {
+    const number = phone.replace(/\D/g, "").replace(/^0/, "62");
+    return `https:wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
 
 export default function AdminPage() {
     return (
@@ -27,6 +31,7 @@ async function BookingList() {
             id: true,
             bookingCode: true,
             customerName: true,
+            customerPhone: true,
             status: true,
             totalPrice: true,
             vehicle: { select: { name: true } },
@@ -46,6 +51,10 @@ async function BookingList() {
                 <li key={booking.id}>
                     <strong>{booking.bookingCode}</strong> | {booking.customerName} | {" "} {booking.vehicle?.name} | Rp{booking.totalPrice.toLocaleString("id-ID")} | {" "}
                     {STATUS_LABELS[booking.status]}
+                    {" "}
+                    <a href={waLink(booking.customerPhone, `Halo ${booking.customerName}, pesanan ${booking.bookingCode} berstatus: ${STATUS_LABELS[booking.status]}. Total Rp${booking.totalPrice.toLocaleString("id-ID")}.`,)} target="_blank" rel="noopener noreferrer">
+                        Kirim WhatsApp
+                    </a>
                     {booking.payments.map(({ proofUrl }) => (
                         <span key={proofUrl}>
                             <button type="button" popoverTarget={`proof-${proofUrl}`}>
