@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { addVehicle } from "./actions";
+import { addVehicle, updatePrice, setAvailable } from "./actions";
 
 export default function VehiclePage() {
     return (
@@ -34,7 +34,18 @@ async function VehicleManager() {
             </form>
             <ul>
                 {vehicles.map((v) => (
-                    <li key={v.id}>{v.name} | {v.category} | {v.capacity} kursi | Rp{v.price.toLocaleString("id-ID")}</li>
+                    <li key={v.id}>
+                        {v.name} | {v.category} | {v.capacity} kursi
+                        <form action={updatePrice.bind(null, v.id)}>
+                            <input name="price" type="number" min="1" defaultValue={v.price} required />
+                            <button type="submit">Simpan harga</button>
+                        </form>
+                        {v.category === "CAR" && (
+                            <form action={setAvailable.bind(null, v.id, !v.isAvailable)}>
+                                <button type="submit">{v.isAvailable ? "Nonaktifkan" : "Aktifkan"}</button>
+                            </form>
+                        )}
+                    </li>
                 ))}
             </ul>
         </>

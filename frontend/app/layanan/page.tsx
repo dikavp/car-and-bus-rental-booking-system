@@ -21,7 +21,7 @@ export default function LayananPage() {
 async function VehicleList() {
     await connection();
     const vehicles = await prisma.vehicle.findMany({
-        where: { category: "CAR" },
+        where: { category: "CAR", isAvailable: true },
         orderBy: { id: "asc" },
     });
 

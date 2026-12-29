@@ -55,8 +55,9 @@ export async function createCarBooking(
     }
 
     const vehicle = await prisma.vehicle.findUnique({ where: { id: vehicleId } });
-    if (!vehicle || vehicle.category !== "CAR")
-        return { error: "Mobil tidak ditemukan." };
+    if (!vehicle || vehicle.category !== "CAR" || !vehicle.isAvailable) {
+        return { error: "Mobil tidak tersedia." };
+    }
     await cancelExpiredBookings();
     const conflict = await prisma.booking.findFirst({
         where: {

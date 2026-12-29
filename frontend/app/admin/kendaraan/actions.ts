@@ -21,3 +21,17 @@ export async function addVehicle(formData: FormData) {
     await prisma.vehicle.create({ data: { name, description, category, capacity, price } });
     revalidatePath("/", "layout");
 }
+
+export async function updatePrice(id: string, formData: FormData) {
+    if (!(await isAdmin())) throw new Error("Tidak diizinkan.");
+    const price = Number(formData.get("price"));
+    if (!Number.isInteger(price) || price < 1) return;
+    await prisma.vehicle.update({ where: { id }, data: { price } });
+    revalidatePath("/", "layout");
+}
+
+export async function setAvailable(id: string, isAvailable: boolean) {
+    if (!(await isAdmin())) throw new Error("Tidak diizinkan.");
+    await prisma.vehicle.update({ where: { id }, data: { isAvailable } });
+    revalidatePath("/", "layout");
+}
