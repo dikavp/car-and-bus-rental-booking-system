@@ -46,6 +46,7 @@ async function RouteSelect() {
 }
 
 async function ScheduleList({ searchParams }: SearchProps) {
+    await connection();
     const { rute, tanggal } = await searchParams;
     if (!rute || !tanggal) return null;
 
@@ -54,8 +55,10 @@ async function ScheduleList({ searchParams }: SearchProps) {
     const end = new Date(`${tanggal}T23:59:59+07:00`);
     if (!origin || !destination || Number.isNaN(start.getTime())) return <p>Pencarian tidak valid.</p>;
 
+    const now = new Date();
+    const from = start > now ? start : now;
     const schedules = await prisma.busSchedule.findMany({
-        where: { origin, destination, departureAt: { gte: start, lte: end } },
+        where: { origin, destination, departureAt: { gte: from, lte: end } },
         include: { _count: { select: { seats: { where: { bookingSeat: null } } } } },
         orderBy: { departureAt: "asc" },
     });
