@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const MENU = [
-    { href: "/admin", label: "Pesanan" },
     { href: "/admin/dashboard", label: "Dashboard" },
+    { href: "/admin", label: "Pesanan" },
     { href: "/admin/kendaraan", label: "Kendaraan" },
     { href: "/admin/jadwal", label: "Jadwal Bus" },
 ];

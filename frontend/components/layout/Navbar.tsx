@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 const links = [
     { label: "Beranda", href: "/" },
@@ -13,7 +14,9 @@ const links = [
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
+    const pathname = usePathname();
 
+    if (pathname.startsWith("/admin")) return null;
     return (
         <nav className="site-nav">
             <Link href="/" className="site-brand">RentalKita</Link>
