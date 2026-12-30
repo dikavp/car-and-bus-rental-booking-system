@@ -2,9 +2,9 @@ import AdminNav from "./AdminNav";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     return (
-        <>
+        <div className="admin-shell">
             <AdminNav />
-            {children}
-        </>
+            <div className="admin-content">{children}</div>
+        </div>
     );
 }

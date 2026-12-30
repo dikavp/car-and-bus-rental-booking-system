@@ -15,9 +15,10 @@ export default function AdminNav() {
     if (pathname === "/admin/login") return null;
 
     return (
-        <nav className="flex flex-wrap gap-4 p-4">
+        <nav className="admin-side">
+            <b>Admin RentalKita</b>
             {MENU.map((item) => (
-                <Link key={item.href} href={item.href} className={pathname === item.href ? "font-bold underline" : ""}>
+                <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>
                     {item.label}
                 </Link>
             ))}
