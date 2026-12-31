@@ -41,7 +41,7 @@ export default function Home() {
       ))}
 
       <h2>Kontak</h2>
-      <p>WhatsApp: <a href="https://wa.me/6281234567890">0812-3456-7890</a></p>
+      <p>WhatsApp: <a href="https://wa.me/62895396786444">0895-3967-86444</a></p>
     </main>
   );
 }
